@@ -13,7 +13,7 @@
 		<meta name="msapplication-TileColor" content="#000000" />
 		<meta name="msapplication-TileImage" content="./images/favicon.png" />
 		<link href="./fonts/css.css" rel="stylesheet" />
-		<link rel="stylesheet" href="./css/style.css" />
+		<link rel="stylesheet" href="./css/style.css?v=20261211b" />
 	</head>
 	<body>
 		<!-- partial:index.partial.html -->
@@ -76,7 +76,6 @@
 							</svg>
 						</button>
 						<div class="menu__header">设置</div>
-						<div class="menu__subheader">若想了解更多信息 请点击任意标签</div>
 						<form>
 							<div class="form-option form-option--select">
 								<label class="shell-type-label"> 烟花类型 </label>
@@ -85,6 +84,13 @@
 							<div class="form-option form-option--select">
 								<label class="shell-size-label"> 烟花大小 </label>
 								<select class="shell-size"></select>
+							</div>
+							<div class="form-option form-option--launch-angle">
+								<label class="launch-angle-label"> 发射角度 </label>
+								<div class="form-option__content form-option__content--row">
+									<span class="launch-angle-symbol">±</span>
+									<select class="launch-angle"></select>
+								</div>
 							</div>
 							<div class="form-option form-option--select">
 								<label class="quality-ui-label"> 画质 </label>
@@ -109,9 +115,28 @@
 									<div class="background-status" aria-live="polite"></div>
 								</div>
 							</div>
-							<div class="form-option form-option--checkbox">
+							<div class="form-option form-option--stacked form-option--sfx">
+								<label class="sfx-label"> 烟花音效 </label>
+								<div class="form-option__content">
+									<input class="sfx-volume" type="range" min="0" max="100" step="1" value="100" aria-label="烟花音效音量" />
+								</div>
+							</div>
+							<div class="form-option form-option--stacked form-option--music">
+								<label class="music-label"> 背景音乐 </label>
+								<div class="form-option__content">
+									<div class="form-option__content--row">
+										<select class="music-mode"></select>
+										<select class="music-track"></select>
+									</div>
+									<input class="music-volume" type="range" min="0" max="100" step="1" value="25" aria-label="背景音乐音量" />
+								</div>
+							</div>
+							<div class="form-option form-option--word-shell">
 								<label class="word-shell-label"> 文字烟花 </label>
-								<input class="word-shell" type="checkbox" />
+								<div class="form-option__content form-option__content--row">
+									<input class="word-shell" type="checkbox" />
+									<input class="word-text-input" type="text" placeholder="多个用#分隔" autocomplete="off" spellcheck="false" />
+								</div>
 							</div>
 							<div class="form-option form-option--checkbox">
 								<label class="auto-launch-label"> 自动放烟花 </label>

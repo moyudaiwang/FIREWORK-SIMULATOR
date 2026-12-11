@@ -22,6 +22,10 @@ function populateAppControls() {
 			value: String(index),
 			label,
 		})),
+		launchAngleOptions: appConfig.launchAngleOptions.map((value) => ({
+			value: String(value),
+			label: `${value}°`,
+		})),
 		qualityOptions: [
 			{ label: "低", value: QUALITY_LOW },
 			{ label: "正常", value: QUALITY_NORMAL },
@@ -35,6 +39,11 @@ function populateAppControls() {
 		scaleFactorOptions: appConfig.scaleFactorOptions.map((value) => ({
 			value: value.toFixed(2),
 			label: `${value * 100}%`,
+		})),
+		musicModeOptions: appConfig.musicModeOptions.map((option) => ({ value: option.value, label: option.label })),
+		musicTrackOptions: appConfig.musicTracks.map((fileName) => ({
+			value: fileName,
+			label: fileName.replace(/\.[^.]+$/, ""),
 		})),
 	});
 }
@@ -61,11 +70,25 @@ function init() {
 	renderApp(store.state, appNodes);
 	configDidUpdate();
 	applyResolvedBackground();
+	syncMusicSettings();
 }
 
 function attachRuntimeBindings() {
 	store.subscribe((state) => renderApp(state, appNodes));
 	store.subscribe(handleStateChange);
+	store.subscribe(() => syncMusicSettings());
+
+	musicManager.onTrackChange = (track) => {
+		appNodes.musicTrack.value = track;
+	};
+
+	const unlockMusic = () => {
+		musicManager.unlock();
+		window.removeEventListener("pointerdown", unlockMusic);
+		window.removeEventListener("keydown", unlockMusic);
+	};
+	window.addEventListener("pointerdown", unlockMusic);
+	window.addEventListener("keydown", unlockMusic);
 
 	bindAppControls({
 		nodes: appNodes,

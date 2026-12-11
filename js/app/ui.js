@@ -22,9 +22,12 @@
 	function populateControls(nodes, shellNames, options) {
 		nodes.shellType.innerHTML = createOptionMarkup(shellNames.map((name) => ({ value: name, label: name })));
 		nodes.shellSize.innerHTML = createOptionMarkup(options.shellSizeOptions);
+		nodes.launchAngle.innerHTML = createOptionMarkup(options.launchAngleOptions);
 		nodes.quality.innerHTML = createOptionMarkup(options.qualityOptions);
 		nodes.skyLighting.innerHTML = createOptionMarkup(options.skyLightingOptions);
 		nodes.scaleFactor.innerHTML = createOptionMarkup(options.scaleFactorOptions);
+		nodes.musicMode.innerHTML = createOptionMarkup(options.musicModeOptions);
+		nodes.musicTrack.innerHTML = createOptionMarkup(options.musicTrackOptions);
 	}
 
 	function readConfigFromDom(nodes) {
@@ -32,13 +35,19 @@
 			quality: nodes.quality.value,
 			shell: nodes.shellType.value,
 			size: nodes.shellSize.value,
+			launchAngle: nodes.launchAngle.value,
 			wordShell: nodes.wordShell.checked,
+			wordText: nodes.wordTextInput.value,
 			autoLaunch: nodes.autoLaunch.checked,
 			finale: nodes.finaleMode.checked,
 			skyLighting: nodes.skyLighting.value,
 			hideControls: nodes.hideControls.checked,
 			longExposure: nodes.longExposure.checked,
 			scaleFactor: Number.parseFloat(nodes.scaleFactor.value),
+			musicMode: nodes.musicMode.value,
+			musicTrack: nodes.musicTrack.value,
+			musicVolume: Number.parseFloat(nodes.musicVolume.value) / 100,
+			sfxVolume: Number.parseFloat(nodes.sfxVolume.value) / 100,
 		};
 	}
 
@@ -59,7 +68,11 @@
 		nodes.quality.value = state.config.quality;
 		nodes.shellType.value = state.config.shell;
 		nodes.shellSize.value = state.config.size;
+		nodes.launchAngle.value = state.config.launchAngle;
 		nodes.wordShell.checked = state.config.wordShell;
+		if (nodes.wordTextInput.value !== state.config.wordText) {
+			nodes.wordTextInput.value = state.config.wordText;
+		}
 		nodes.autoLaunch.checked = state.config.autoLaunch;
 		nodes.finaleMode.checked = state.config.finale;
 		nodes.skyLighting.value = state.config.skyLighting;
@@ -67,6 +80,10 @@
 		nodes.fullscreen.checked = state.fullscreen;
 		nodes.longExposure.checked = state.config.longExposure;
 		nodes.scaleFactor.value = state.config.scaleFactor.toFixed(2);
+		nodes.musicMode.value = state.config.musicMode;
+		nodes.musicTrack.value = state.config.musicTrack;
+		nodes.musicVolume.value = String(Math.round(state.config.musicVolume * 100));
+		nodes.sfxVolume.value = String(Math.round(state.config.sfxVolume * 100));
 		nodes.backgroundInput.value = state.background.configured ? state.background.value : "";
 
 		nodes.menuInnerWrap.style.opacity = state.openHelpTopic ? 0.12 : 1;
@@ -91,13 +108,19 @@
 
 		const syncConfig = () => options.onConfigChange(readConfigFromDom(nodes));
 
-		["quality", "shellType", "shellSize", "skyLighting"].forEach((key) => {
+		["quality", "shellType", "shellSize", "launchAngle", "skyLighting", "musicMode", "musicTrack"].forEach((key) => {
 			nodes[key].addEventListener("change", syncConfig);
 		});
 
 		["wordShell", "autoLaunch", "finaleMode", "hideControls", "longExposure"].forEach((key) => {
 			nodes[key].addEventListener("change", syncConfig);
 		});
+
+		nodes.wordTextInput.addEventListener("input", syncConfig);
+
+		nodes.musicVolume.addEventListener("input", syncConfig);
+
+		nodes.sfxVolume.addEventListener("input", syncConfig);
 
 		nodes.scaleFactor.addEventListener("change", () => {
 			syncConfig();

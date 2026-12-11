@@ -403,11 +403,16 @@ class Shell {
 		const launchDistance = launchY - burstY;
 		const launchVelocity = Math.pow(launchDistance * 0.04, 0.64);
 
+		// 发射倾角：向上方向的 ± 配置角度随机偏移
+		const maxLaunchTilt = (launchAngleSelector() * Math.PI) / 180;
+		const launchTilt = MyMath.random(-1, 1) * maxLaunchTilt;
+		const launchAngle = Math.PI + launchTilt;
+
 		const comet = (this.comet = Star.add(
 			launchX,
 			launchY,
 			typeof this.color === "string" && this.color !== "random" ? this.color : COLOR.White,
-			Math.PI,
+			launchAngle,
 			launchVelocity * (this.horsetail ? 1.2 : 1),
 			launchVelocity * (this.horsetail ? 100 : 400)
 		));

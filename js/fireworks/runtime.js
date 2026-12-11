@@ -84,7 +84,7 @@ const trailsStage = new Stage("trails-canvas");
 const mainStage = new Stage("main-canvas");
 const stages = [trailsStage, mainStage];
 
-const randomWords = appConfig.defaultWords.slice();
+let randomWords = appConfig.defaultWords.slice();
 const wordDotCache = new Map();
 
 const appNodes = queryNodes();
@@ -194,6 +194,28 @@ function updateConfig(nextConfig) {
 	configDidUpdate();
 }
 
+function parseWordList(rawText) {
+	const words = String(rawText || "")
+		.split("#")
+		.map((word) => word.trim())
+		.filter(Boolean);
+	return words.length > 0 ? words : appConfig.defaultWords.slice();
+}
+
+function syncRandomWords() {
+	randomWords = parseWordList(store.state.config.wordText);
+}
+
+function syncMusicSettings() {
+	musicManager.update({
+		mode: store.state.config.musicMode,
+		track: store.state.config.musicTrack,
+		volume: store.state.config.musicVolume,
+		// 暂停时一并暂停背景音乐：总开关开启且未暂停时才播放
+		enabled: soundEnabledSelector() && !store.state.paused,
+	});
+}
+
 function configDidUpdate() {
 	quality = qualitySelector();
 	isLowQuality = quality === QUALITY_LOW;
@@ -205,6 +227,8 @@ function configDidUpdate() {
 	}
 
 	Spark.drawWidth = quality === QUALITY_HIGH ? 0.75 : 1;
+
+	syncRandomWords();
 }
 
 const isRunning = (state = store.state) => !state.paused && !state.menuOpen;
@@ -213,9 +237,11 @@ const canPlaySoundSelector = (state = store.state) => isRunning(state) && soundE
 const qualitySelector = () => Number(store.state.config.quality);
 const shellNameSelector = () => store.state.config.shell;
 const shellSizeSelector = () => Number(store.state.config.size);
+const launchAngleSelector = () => Number(store.state.config.launchAngle);
 const finaleSelector = () => store.state.config.finale;
 const skyLightingSelector = () => Number(store.state.config.skyLighting);
 const scaleFactorSelector = () => store.state.config.scaleFactor;
+const sfxVolumeSelector = () => Number(store.state.config.sfxVolume);
 
 function handleStateChange(state, previousState) {
 	const currentCanPlaySound = canPlaySoundSelector(state);

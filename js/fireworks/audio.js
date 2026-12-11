@@ -6,6 +6,31 @@ Copyright © 2026 - 2027 MoYu. All rights reserved.
 
 "use strict";
 
+// 按权重抽取下标：weights 与 fileNames 一一对应且同长度时生效，否则退回等概率
+function pickWeightedIndex(count, weights) {
+	if (!Array.isArray(weights) || weights.length !== count) {
+		return (Math.random() * count) | 0;
+	}
+
+	let total = 0;
+	for (let index = 0; index < count; index += 1) {
+		total += Math.max(0, weights[index] || 0);
+	}
+	if (total <= 0) {
+		return (Math.random() * count) | 0;
+	}
+
+	let threshold = Math.random() * total;
+	for (let index = 0; index < count; index += 1) {
+		threshold -= Math.max(0, weights[index] || 0);
+		if (threshold < 0) {
+			return index;
+		}
+	}
+
+	return count - 1;
+}
+
 const soundManager = {
 	baseURL: "./audio/",
 	ctx: null,
@@ -16,7 +41,9 @@ const soundManager = {
 			volume: 1,
 			playbackRateMin: 0.85,
 			playbackRateMax: 0.95,
-			fileNames: ["lift1.mp3", "lift2.mp3", "lift3.mp3"],
+			fileNames: ["lift1.mp3", "lift2.mp3", "lift3.mp3", "lift4.mp3"],
+			// 与 fileNames 一一对应的抽取权重，lift4 相对更低
+			weights: [1, 1, 1, 0.05],
 		},
 		burst: {
 			volume: 1,
@@ -28,7 +55,7 @@ const soundManager = {
 			volume: 0.25,
 			playbackRateMin: 0.8,
 			playbackRateMax: 1,
-			fileNames: ["burst-sm-1.mp3", "burst-sm-2.mp3"],
+			fileNames: ["burst-sm-1.mp3", "burst-sm-2.mp3", "burst-sm-3.mp3"],
 		},
 		crackle: {
 			volume: 0.2,
@@ -165,19 +192,149 @@ const soundManager = {
 			return;
 		}
 
-		const initialVolume = source.volume;
+		const initialVolume = source.volume * sfxVolumeSelector();
 		const initialPlaybackRate = MyMath.random(source.playbackRateMin, source.playbackRateMax);
 		const scaledVolume = initialVolume * scale;
 		const scaledPlaybackRate = initialPlaybackRate * (2 - scale);
 		const gainNode = this.ctx.createGain();
 		gainNode.gain.value = scaledVolume;
 
-		const buffer = MyMath.randomChoice(source.buffers);
+		const buffer = source.buffers[pickWeightedIndex(source.buffers.length, source.weights)];
 		const bufferSource = this.ctx.createBufferSource();
 		bufferSource.playbackRate.value = scaledPlaybackRate;
 		bufferSource.buffer = buffer;
 		bufferSource.connect(gainNode);
 		gainNode.connect(this.ctx.destination);
 		bufferSource.start(0);
+	},
+};
+
+const musicManager = {
+	baseURL: "./music/",
+	audio: null,
+	mode: "off",
+	track: "",
+	volume: 0.5,
+	enabled: true,
+	unlocked: false,
+	_loadedTrack: null,
+	onTrackChange: null,
+	ensureAudio() {
+		if (!this.audio) {
+			const audio = new Audio();
+			audio.preload = "auto";
+			audio.addEventListener("ended", () => this.handleEnded());
+			this.audio = audio;
+		}
+
+		return this.audio;
+	},
+	update(settings) {
+		if (settings.mode !== undefined) {
+			this.mode = settings.mode;
+		}
+		if (settings.track !== undefined) {
+			this.track = settings.track;
+		}
+		if (settings.volume !== undefined) {
+			this.volume = settings.volume;
+		}
+		if (settings.enabled !== undefined) {
+			this.enabled = settings.enabled;
+		}
+
+		this.sync();
+	},
+	unlock() {
+		this.unlocked = true;
+		this.sync();
+	},
+	shouldPlay() {
+		return this.unlocked && this.enabled && this.mode !== "off" && Boolean(this.track);
+	},
+	sync() {
+		if (!this.audio && !this.shouldPlay()) {
+			return;
+		}
+
+		const audio = this.ensureAudio();
+		audio.volume = MyMath.clamp(this.volume, 0, 1);
+
+		if (!this.shouldPlay()) {
+			if (!audio.paused) {
+				audio.pause();
+			}
+			return;
+		}
+
+		if (this._loadedTrack !== this.track) {
+			this._loadedTrack = this.track;
+			audio.src = this.baseURL + encodeURIComponent(this.track);
+			audio.currentTime = 0;
+		}
+
+		if (audio.paused) {
+			audio.play().catch(() => {});
+		}
+	},
+	handleEnded() {
+		if (!this.shouldPlay()) {
+			return;
+		}
+
+		if (this.mode === "single") {
+			this.audio.currentTime = 0;
+			this.audio.play().catch(() => {});
+			return;
+		}
+
+		if (this.mode === "sequential") {
+			this.playNext();
+			return;
+		}
+
+		if (this.mode === "random") {
+			this.playRandom();
+		}
+	},
+	playNext() {
+		const tracks = appConfig.musicTracks;
+		if (!tracks || tracks.length === 0) {
+			return;
+		}
+
+		const currentIndex = tracks.indexOf(this.track);
+		const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % tracks.length;
+		this.playTrack(tracks[nextIndex]);
+	},
+	playRandom() {
+		const tracks = appConfig.musicTracks;
+		if (!tracks || tracks.length === 0) {
+			return;
+		}
+
+		const currentIndex = tracks.indexOf(this.track);
+		let nextIndex = 0;
+
+		if (tracks.length > 1) {
+			do {
+				nextIndex = Math.floor(Math.random() * tracks.length);
+			} while (nextIndex === currentIndex);
+		}
+
+		this.playTrack(tracks[nextIndex]);
+	},
+	playTrack(track) {
+		this.track = track;
+		this._loadedTrack = track;
+
+		const audio = this.ensureAudio();
+		audio.src = this.baseURL + encodeURIComponent(track);
+		audio.currentTime = 0;
+		audio.play().catch(() => {});
+
+		if (typeof this.onTrackChange === "function") {
+			this.onTrackChange(track);
+		}
 	},
 };

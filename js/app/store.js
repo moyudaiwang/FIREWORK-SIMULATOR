@@ -5,6 +5,9 @@
 	const qualityValues = new Set(Object.values(appConfig.qualityLevels).map(String));
 	const skyLightingValues = new Set(Object.values(appConfig.skyLightingModes).map(String));
 	const scaleFactorValues = new Set(appConfig.scaleFactorOptions.map((value) => value.toFixed(2)));
+	const launchAngleValues = new Set(appConfig.launchAngleOptions.map(String));
+	const musicModeValues = new Set(appConfig.musicModeOptions.map((option) => option.value));
+	const musicTrackValues = new Set(appConfig.musicTracks);
 	const shellSizeValues = new Set(["0", "1", "2", "3", "4", "5"]);
 	const legacyStorageKey = "schemaVersion";
 
@@ -32,6 +35,15 @@
 
 		const normalizedValue = parsed.toFixed(2);
 		return scaleFactorValues.has(normalizedValue) ? parsed : fallback;
+	}
+
+	function asClampedNumber(value, fallback, min, max) {
+		const parsed = Number(value);
+		if (!Number.isFinite(parsed)) {
+			return fallback;
+		}
+
+		return Math.min(Math.max(parsed, min), max);
 	}
 
 	function normalizeBackground(rawBackground, fallbackBackground, inferConfiguredFromValue = false) {
@@ -75,14 +87,20 @@
 			quality: String(runtime.isHighEndDevice ? appConfig.qualityLevels.high : appConfig.qualityLevels.normal),
 			shell: "Random",
 			size: defaultShellSize,
+			launchAngle: "5",
 			wordShell: false,
 			wordShellConfigured: false,
+			wordText: appConfig.defaultWords.join("#"),
 			autoLaunch: true,
 			finale: true,
 			skyLighting: String(appConfig.skyLightingModes.normal),
 			hideControls: runtime.isHeader,
 			longExposure: false,
 			scaleFactor: runtime.defaultScaleFactor,
+			musicMode: "sequential",
+			musicTrack: appConfig.musicDefaultTrack,
+			musicVolume: appConfig.musicDefaultVolume,
+			sfxVolume: appConfig.sfxDefaultVolume,
 		};
 	}
 
@@ -92,14 +110,20 @@
 			quality: asAllowedString(config.quality, qualityValues, defaultConfig.quality),
 			shell: asString(config.shell, defaultConfig.shell),
 			size: asAllowedString(config.size, shellSizeValues, defaultConfig.size),
+			launchAngle: asAllowedString(config.launchAngle, launchAngleValues, defaultConfig.launchAngle),
 			wordShell: asBoolean(config.wordShell, defaultConfig.wordShell),
 			wordShellConfigured: asBoolean(config.wordShellConfigured, defaultConfig.wordShellConfigured),
+			wordText: typeof config.wordText === "string" ? config.wordText : defaultConfig.wordText,
 			autoLaunch: asBoolean(config.autoLaunch, defaultConfig.autoLaunch),
 			finale: asBoolean(config.finale, defaultConfig.finale),
 			skyLighting: asAllowedString(config.skyLighting, skyLightingValues, defaultConfig.skyLighting),
 			hideControls: asBoolean(config.hideControls, defaultConfig.hideControls),
 			longExposure: asBoolean(config.longExposure, defaultConfig.longExposure),
 			scaleFactor: asScaleFactor(config.scaleFactor, defaultConfig.scaleFactor),
+			musicMode: asAllowedString(config.musicMode, musicModeValues, defaultConfig.musicMode),
+			musicTrack: asAllowedString(config.musicTrack, musicTrackValues, defaultConfig.musicTrack),
+			musicVolume: asClampedNumber(config.musicVolume, defaultConfig.musicVolume, 0, 1),
+			sfxVolume: asClampedNumber(config.sfxVolume, defaultConfig.sfxVolume, 0, 1),
 		};
 	}
 
@@ -114,7 +138,8 @@
 	function createDefaultState(runtime) {
 		return {
 			paused: true,
-			soundEnabled: true,
+			// 默认静音：首次进入页面不发声，图标显示为静音，由用户点击声音按钮开启
+			soundEnabled: false,
 			menuOpen: false,
 			openHelpTopic: null,
 			fullscreen: runtime.fullscreen,

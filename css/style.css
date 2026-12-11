@@ -150,11 +150,6 @@ body {
 	font-size: 2em;
 	text-transform: uppercase;
 }
-.menu__subheader {
-	margin-bottom: 5px;
-	font-size: 0.86em;
-	opacity: 0.8;
-}
 .menu form {
 	width: 100%;
 	max-width: 400px;
@@ -207,7 +202,111 @@ body {
 .menu .form-option--stacked .form-option__content {
 	width: 50%;
 }
-.menu .background-input {
+.menu .form-option--word-shell .form-option__content--row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 50%;
+}
+.menu .form-option--word-shell .word-shell {
+	display: block;
+	flex: none;
+	width: 26px;
+	height: 26px;
+	margin: 0;
+	opacity: 0.5;
+}
+.menu .form-option--word-shell .word-text-input {
+	flex: 1 1 0%;
+	width: auto;
+	min-width: 0;
+}
+.menu .form-option--launch-angle .form-option__content--row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 50%;
+}
+.menu .form-option--launch-angle .launch-angle-symbol {
+	flex: none;
+	font-size: 1rem;
+	color: rgba(255, 255, 255, 0.5);
+	letter-spacing: 0.06em;
+}
+.menu .form-option--launch-angle .launch-angle,
+.menu .form-option--music .music-mode,
+.menu .form-option--music .music-track {
+	display: block;
+	flex: 1 1 0%;
+	width: auto;
+	min-width: 0;
+	height: 30px;
+	font-size: 1rem;
+	font-family: "Russo One", arial, sans-serif;
+	color: rgba(255, 255, 255, 0.5);
+	letter-spacing: 0.06em;
+	background-color: transparent;
+	border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.menu .form-option--launch-angle .launch-angle option,
+.menu .form-option--music .music-mode option,
+.menu .form-option--music .music-track option {
+	background-color: black;
+}
+.menu .form-option--music .form-option__content--row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.menu .form-option--music .music-volume,
+.menu .form-option--sfx .sfx-volume {
+	display: block;
+	width: 100%;
+	height: 30px;
+	margin-top: 8px;
+	background: transparent;
+	-webkit-appearance: none;
+	appearance: none;
+	cursor: pointer;
+}
+.menu .form-option--music .music-volume::-webkit-slider-runnable-track,
+.menu .form-option--sfx .sfx-volume::-webkit-slider-runnable-track {
+	height: 2px;
+	background: rgba(255, 255, 255, 0.5);
+}
+.menu .form-option--music .music-volume::-moz-range-track,
+.menu .form-option--sfx .sfx-volume::-moz-range-track {
+	height: 2px;
+	background: rgba(255, 255, 255, 0.5);
+}
+.menu .form-option--music .music-volume::-webkit-slider-thumb,
+.menu .form-option--sfx .sfx-volume::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 12px;
+	height: 12px;
+	margin-top: -5px;
+	border: none;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.85);
+}
+.menu .form-option--music .music-volume::-moz-range-thumb,
+.menu .form-option--sfx .sfx-volume::-moz-range-thumb {
+	width: 12px;
+	height: 12px;
+	border: none;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.85);
+}
+/* 烟花音效滑条：与标签垂直居中对齐，避免看起来像下标线 */
+.menu .form-option--sfx {
+	align-items: center;
+}
+.menu .form-option--sfx .sfx-volume {
+	margin-top: 0;
+}
+.menu .background-input,
+.menu .word-text-input {
 	width: 100%;
 	height: 30px;
 	padding: 0 8px;
@@ -218,7 +317,8 @@ body {
 	background-color: transparent;
 	border: 1px solid rgba(255, 255, 255, 0.5);
 }
-.menu .background-input::placeholder {
+.menu .background-input::placeholder,
+.menu .word-text-input::placeholder {
 	color: rgba(255, 255, 255, 0.35);
 }
 .menu .form-option__actions {
@@ -239,7 +339,11 @@ body {
 }
 .menu .form-option__actions button:focus-visible,
 .menu .background-input:focus-visible,
+.menu .word-text-input:focus-visible,
 .menu .form-option--select select:focus-visible,
+.menu .form-option--launch-angle .launch-angle:focus-visible,
+.menu .form-option--music .music-mode:focus-visible,
+.menu .form-option--music .music-track:focus-visible,
 .help-modal__close-btn:focus-visible {
 	outline: 1px solid rgba(255, 255, 255, 0.7);
 	outline-offset: 1px;
@@ -273,6 +377,8 @@ body {
 	}
 	.menu .form-option label,
 	.menu .form-option--stacked .form-option__content,
+	.menu .form-option--word-shell .form-option__content--row,
+	.menu .form-option--launch-angle .form-option__content--row,
 	.menu .form-option--select select {
 		width: 100%;
 	}
