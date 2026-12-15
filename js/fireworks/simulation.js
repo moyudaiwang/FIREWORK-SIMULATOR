@@ -509,6 +509,12 @@ class Shell {
 			sparkSpeed = 0.34;
 			sparkLife = 1400;
 			sparkLifeVariation = 3.8;
+		} else if (this.glitter === "meteor") {
+			// 长尾迹：主粒子沿途高频甩出小火花，速度慢、寿命长 → 形成一条细长、会轻微散开的拖尾射线
+			sparkFreq = 60;
+			sparkSpeed = 0.5;
+			sparkLife = 800;
+			sparkLifeVariation = 2.4;
 		}
 
 		sparkFreq = sparkFreq / quality;

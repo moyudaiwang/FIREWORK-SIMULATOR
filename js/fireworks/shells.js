@@ -240,6 +240,23 @@ const horsetailShell = (size = 1) => {
 	};
 };
 
+// 流星（Meteor）：每个主粒子拖着一条由小火花组成的长尾迹，整体呈放射状射线条
+const meteorShell = (size = 1) => {
+	const color = randomColor({ limitWhite: true });
+
+	return {
+		shellSize: size,
+		spreadSize: 300 + size * 100, // 花型半径：与其它类型保持一致
+		starLife: 1000 + size * 200, // 主粒子寿命：与其它类型相近，不靠延寿撑大花型
+		starLifeVariation: 2.9, // 各条射线长短略有差异
+		starDensity: 0.4, // 星星稀疏 → 射线分明，不糊成一团
+		color,
+		glitter: "meteor", // 长尾迹：主粒子沿途不断甩出小火花（见 simulation.js：burst）
+		glitterColor: color === COLOR.Gold ? COLOR.White : color,
+		// 熄灭时不炸小星：不设置 crossette / crackle / floral / fallingLeaves
+	};
+};
+
 function randomShellName() {
 	return Math.random() < 0.5 ? "Crysanthemum" : shellNames[(Math.random() * (shellNames.length - 1) + 1) | 0];
 }
@@ -286,6 +303,7 @@ const shellTypes = {
 	"Horse Tail": horsetailShell,
 	Palm: palmShell,
 	Ring: ringShell,
+	Meteor: meteorShell,
 	Strobe: strobeShell,
 	Willow: willowShell,
 };
