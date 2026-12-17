@@ -34,6 +34,11 @@ function handlePointerStart(event) {
 			toggleMenu();
 			return;
 		}
+
+		if (event.x > mainStage.width - buttonSize * 2) {
+			toggleLanguageMenu();
+			return;
+		}
 	}
 
 	if (!isRunning()) {
@@ -77,6 +82,7 @@ function handleKeydown(event) {
 
 	if (event.keyCode === 27) {
 		toggleMenu(false);
+		toggleLanguageMenu(false);
 	}
 }
 

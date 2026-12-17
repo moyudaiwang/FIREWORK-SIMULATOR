@@ -70,7 +70,7 @@
 			container.style.backgroundPosition = "";
 			container.style.backgroundRepeat = "";
 			container.style.backgroundSize = "";
-			setStatus("未设置自定义背景", "idle");
+			setStatus("common.background.unset", "idle");
 			return {
 				mode: "none",
 				value: "",
@@ -97,7 +97,7 @@
 			}
 
 			const currentRequestId = ++requestId;
-			setStatus("正在加载背景", "loading");
+			setStatus("common.background.loading", "loading");
 
 			try {
 				await preloadImage(backgroundDefinition.preloadUrl);
@@ -115,7 +115,7 @@
 				container.style.backgroundPosition = "center";
 				container.style.backgroundRepeat = "no-repeat";
 				container.style.backgroundSize = "cover";
-				setStatus("自定义背景已应用", "success");
+				setStatus("common.background.applied", "success");
 
 				return {
 					ok: true,
@@ -129,7 +129,7 @@
 					return { ok: false, cancelled: true };
 				}
 
-				setStatus("背景加载失败，请检查地址或样式", "error");
+				setStatus("common.background.failed", "error");
 				return {
 					ok: false,
 					error,

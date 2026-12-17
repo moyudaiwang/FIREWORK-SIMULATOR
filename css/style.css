@@ -38,7 +38,7 @@ html {
 body {
 	overflow: hidden;
 	color: rgba(255, 255, 255, 0.5);
-	font-family: "Russo One", arial, sans-serif;
+	font-family: "Russo One", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", arial, sans-serif;
 	line-height: 1.25;
 	letter-spacing: 0.06em;
 }
@@ -104,6 +104,10 @@ body {
 	mix-blend-mode: lighten;
 	transform: translateZ(0);
 }
+/* 雪层：使用正常混合，避免与背景叠加时发光 */
+#snow-canvas {
+	mix-blend-mode: normal;
+}
 
 .controls {
 	position: absolute;
@@ -122,6 +126,16 @@ body {
 		opacity: 1;
 	}
 }
+.controls__right {
+	display: flex;
+}
+/* 声音按钮固定在水平中心，避免右侧按钮数量变化时发生偏移 */
+.sound-btn {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+}
 
 .menu {
 	position: absolute;
@@ -135,13 +149,16 @@ body {
 .menu__inner-wrap {
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
+	justify-content: flex-start;
 	align-items: center;
 	position: absolute;
 	top: 0;
 	bottom: 0;
 	left: 0;
 	right: 0;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+	overscroll-behavior: contain;
 	transition: opacity 0.3s;
 }
 .menu__header {
@@ -155,8 +172,6 @@ body {
 	max-width: 400px;
 	padding: 0 10px;
 	margin-right: 80px;
-	overflow: auto;
-	-webkit-overflow-scrolling: touch;
 }
 .menu .form-option {
 	display: flex;
@@ -180,7 +195,7 @@ body {
 	width: 50%;
 	height: 30px;
 	font-size: 1rem;
-	font-family: "Russo One", arial, sans-serif;
+	font-family: "Russo One", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", arial, sans-serif;
 	color: rgba(255, 255, 255, 0.5);
 	letter-spacing: 0.06em;
 	background-color: transparent;
@@ -242,7 +257,7 @@ body {
 	min-width: 0;
 	height: 30px;
 	font-size: 1rem;
-	font-family: "Russo One", arial, sans-serif;
+	font-family: "Russo One", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", arial, sans-serif;
 	color: rgba(255, 255, 255, 0.5);
 	letter-spacing: 0.06em;
 	background-color: transparent;
@@ -259,7 +274,8 @@ body {
 	gap: 8px;
 }
 .menu .form-option--music .music-volume,
-.menu .form-option--sfx .sfx-volume {
+.menu .form-option--sfx .sfx-volume,
+.menu .form-option--snow .snow-level {
 	display: block;
 	width: 100%;
 	height: 30px;
@@ -270,17 +286,20 @@ body {
 	cursor: pointer;
 }
 .menu .form-option--music .music-volume::-webkit-slider-runnable-track,
-.menu .form-option--sfx .sfx-volume::-webkit-slider-runnable-track {
+.menu .form-option--sfx .sfx-volume::-webkit-slider-runnable-track,
+.menu .form-option--snow .snow-level::-webkit-slider-runnable-track {
 	height: 2px;
 	background: rgba(255, 255, 255, 0.5);
 }
 .menu .form-option--music .music-volume::-moz-range-track,
-.menu .form-option--sfx .sfx-volume::-moz-range-track {
+.menu .form-option--sfx .sfx-volume::-moz-range-track,
+.menu .form-option--snow .snow-level::-moz-range-track {
 	height: 2px;
 	background: rgba(255, 255, 255, 0.5);
 }
 .menu .form-option--music .music-volume::-webkit-slider-thumb,
-.menu .form-option--sfx .sfx-volume::-webkit-slider-thumb {
+.menu .form-option--sfx .sfx-volume::-webkit-slider-thumb,
+.menu .form-option--snow .snow-level::-webkit-slider-thumb {
 	-webkit-appearance: none;
 	appearance: none;
 	width: 12px;
@@ -291,7 +310,8 @@ body {
 	background: rgba(255, 255, 255, 0.85);
 }
 .menu .form-option--music .music-volume::-moz-range-thumb,
-.menu .form-option--sfx .sfx-volume::-moz-range-thumb {
+.menu .form-option--sfx .sfx-volume::-moz-range-thumb,
+.menu .form-option--snow .snow-level::-moz-range-thumb {
 	width: 12px;
 	height: 12px;
 	border: none;
@@ -305,13 +325,20 @@ body {
 .menu .form-option--sfx .sfx-volume {
 	margin-top: 0;
 }
+/* 下雪量滑条：与烟花音效一致的样式与对齐 */
+.menu .form-option--snow {
+	align-items: center;
+}
+.menu .form-option--snow .snow-level {
+	margin-top: 0;
+}
 .menu .background-input,
 .menu .word-text-input {
 	width: 100%;
 	height: 30px;
 	padding: 0 8px;
 	font-size: 0.9rem;
-	font-family: "Russo One", arial, sans-serif;
+	font-family: "Russo One", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", arial, sans-serif;
 	color: rgba(255, 255, 255, 0.75);
 	letter-spacing: 0.04em;
 	background-color: transparent;
@@ -330,7 +357,7 @@ body {
 	flex: 1;
 	height: 30px;
 	border: 1px solid rgba(255, 255, 255, 0.4);
-	font-family: "Russo One", arial, sans-serif;
+	font-family: "Russo One", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", arial, sans-serif;
 	font-size: 0.76rem;
 	color: rgba(255, 255, 255, 0.75);
 	background-color: rgba(255, 255, 255, 0.08);
@@ -516,7 +543,7 @@ body {
 	border-radius: 2px;
 	padding: 0.25em 0.75em;
 	margin-top: 0.36em;
-	font-family: "Russo One", arial, sans-serif;
+	font-family: "Russo One", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", arial, sans-serif;
 	font-size: 1em;
 	color: rgba(255, 255, 255, 0.5);
 	text-transform: uppercase;
@@ -545,4 +572,44 @@ body {
 	transform: scale(1, 1);
 	transition-timing-function: ease-out;
 	transition-duration: 0.4s;
+}
+
+.language-modal .help-modal__overlay {
+	background-color: rgba(0, 0, 0, 0.42);
+}
+/* 语言弹窗：字号与间距对齐设置菜单（.menu） */
+.language-modal .help-modal__dialog {
+	font-size: 1rem;
+}
+.language-modal .help-modal__header {
+	font-size: 2em;
+}
+.language-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 200px;
+}
+.language-option {
+	border: none;
+	border-radius: 2px;
+	padding: 0.5em 1em;
+	font-family: "Russo One", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", arial, sans-serif;
+	font-size: 1em;
+	color: rgba(255, 255, 255, 0.75);
+	letter-spacing: 0.06em;
+	text-align: center;
+	background-color: transparent;
+	cursor: pointer;
+	transition: color 0.3s, background-color 0.3s;
+}
+.language-option:hover,
+.language-option:focus-visible {
+	color: #fff;
+	background-color: rgba(255, 255, 255, 0.15);
+	outline: none;
+}
+.language-option.active {
+	color: #fff;
+	background-color: #09f;
 }

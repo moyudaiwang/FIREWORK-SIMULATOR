@@ -2,6 +2,7 @@
 
 (function initFireworksAppUI(global) {
 	const appConfig = global.FireworksAppConfig;
+	const i18n = global.FireworksI18n;
 
 	function queryNodes() {
 		return Object.keys(appConfig.selectors).reduce((nodes, key) => {
@@ -20,7 +21,9 @@
 	}
 
 	function populateControls(nodes, shellNames, options) {
-		nodes.shellType.innerHTML = createOptionMarkup(shellNames.map((name) => ({ value: name, label: name })));
+		nodes.shellType.innerHTML = createOptionMarkup(
+			shellNames.map((name) => ({ value: name, label: i18n.t(`common.option.shell.${name}`) }))
+		);
 		nodes.shellSize.innerHTML = createOptionMarkup(options.shellSizeOptions);
 		nodes.launchAngle.innerHTML = createOptionMarkup(options.launchAngleOptions);
 		nodes.quality.innerHTML = createOptionMarkup(options.qualityOptions);
@@ -28,6 +31,12 @@
 		nodes.scaleFactor.innerHTML = createOptionMarkup(options.scaleFactorOptions);
 		nodes.musicMode.innerHTML = createOptionMarkup(options.musicModeOptions);
 		nodes.musicTrack.innerHTML = createOptionMarkup(options.musicTrackOptions);
+		nodes.languageList.innerHTML = options.languageOptions
+			.map(
+				(language) =>
+					`<button type="button" class="language-option" data-language="${language.code}">${language.label}</button>`
+			)
+			.join("");
 	}
 
 	function readConfigFromDom(nodes) {
@@ -48,6 +57,7 @@
 			musicTrack: nodes.musicTrack.value,
 			musicVolume: Number.parseFloat(nodes.musicVolume.value) / 100,
 			sfxVolume: Number.parseFloat(nodes.sfxVolume.value) / 100,
+			snowLevel: Number.parseFloat(nodes.snowLevel.value) / 100,
 		};
 	}
 
@@ -84,22 +94,25 @@
 		nodes.musicTrack.value = state.config.musicTrack;
 		nodes.musicVolume.value = String(Math.round(state.config.musicVolume * 100));
 		nodes.sfxVolume.value = String(Math.round(state.config.sfxVolume * 100));
+		nodes.snowLevel.value = String(Math.round(state.config.snowLevel * 100));
 		nodes.backgroundInput.value = state.background.configured ? state.background.value : "";
 
 		nodes.menuInnerWrap.style.opacity = state.openHelpTopic ? 0.12 : 1;
 		nodes.helpModal.classList.toggle("active", Boolean(state.openHelpTopic));
 		if (state.openHelpTopic) {
-			const helpContent = appConfig.helpContent[state.openHelpTopic];
-			if (!helpContent) {
-				throw new Error(`未知帮助主题: ${state.openHelpTopic}`);
-			}
-			nodes.helpModalHeader.textContent = helpContent.header;
-			nodes.helpModalBody.textContent = helpContent.body;
+			nodes.helpModalHeader.textContent = i18n.t(`help.${state.openHelpTopic}.header`);
+			nodes.helpModalBody.textContent = i18n.t(`help.${state.openHelpTopic}.body`);
 		}
+
+		nodes.languageModal.classList.toggle("active", Boolean(state.languageMenuOpen));
+		Array.from(nodes.languageList.children).forEach((option) => {
+			option.classList.toggle("active", option.dataset.language === i18n.getLocale());
+		});
 	}
 
-	function setBackgroundStatus(nodes, text, state) {
-		nodes.backgroundStatus.textContent = text;
+	function setBackgroundStatus(nodes, key, state) {
+		nodes.backgroundStatus.setAttribute("data-i18n", key);
+		nodes.backgroundStatus.textContent = i18n.t(key);
 		nodes.backgroundStatus.dataset.state = state;
 	}
 
@@ -121,6 +134,8 @@
 		nodes.musicVolume.addEventListener("input", syncConfig);
 
 		nodes.sfxVolume.addEventListener("input", syncConfig);
+
+		nodes.snowLevel.addEventListener("input", syncConfig);
 
 		nodes.scaleFactor.addEventListener("change", () => {
 			syncConfig();
@@ -150,6 +165,18 @@
 
 		nodes.helpModalCloseBtn.addEventListener("click", options.onHelpClose);
 		nodes.helpModalOverlay.addEventListener("click", options.onHelpClose);
+
+		nodes.languageModalCloseBtn.addEventListener("click", options.onLanguageMenuClose);
+		nodes.languageModalOverlay.addEventListener("click", options.onLanguageMenuClose);
+
+		nodes.languageList.addEventListener("click", (event) => {
+			const option = event.target.closest(".language-option");
+			if (!option) {
+				return;
+			}
+
+			options.onLanguageSelect(option.dataset.language);
+		});
 	}
 
 	global.FireworksAppUI = Object.freeze({

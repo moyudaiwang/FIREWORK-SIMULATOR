@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<title>烟花模拟器</title>
+		<title>Fireworks Simulator</title>
 		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,7 +13,7 @@
 		<meta name="msapplication-TileColor" content="#000000" />
 		<meta name="msapplication-TileImage" content="./images/favicon.png" />
 		<link href="./fonts/css.css" rel="stylesheet" />
-		<link rel="stylesheet" href="./css/style.css?v=20261211b" />
+		<link rel="stylesheet" href="./css/style.css?v=20261215e" />
 	</head>
 	<body>
 		<!-- partial:index.partial.html -->
@@ -38,125 +38,142 @@
 				<symbol id="icon-sound-off" viewBox="0 0 24 24">
 					<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
 				</symbol>
+				<symbol id="icon-language" viewBox="0 0 24 24">
+					<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z" />
+				</symbol>
 			</svg>
 		</div>
 		<!-- App -->
 		<div class="container">
 			<div class="loading-init">
-				<div class="loading-init__header">加载中</div>
-				<div class="loading-init__status">正在装配烟花</div>
+				<div class="loading-init__header" data-i18n="common.loading.header">Loading</div>
+				<div class="loading-init__status" data-i18n="common.loading.status">Assembling fireworks</div>
 			</div>
 			<div class="stage-container remove">
 				<div class="canvas-container">
+					<canvas id="snow-canvas"> </canvas>
 					<canvas id="trails-canvas"> </canvas>
 					<canvas id="main-canvas"> </canvas>
 				</div>
 				<div class="controls">
-					<button class="btn pause-btn" type="button" aria-label="暂停或继续">
+					<button class="btn pause-btn" type="button" data-i18n-attr="aria-label:common.controls.pause" aria-label="Pause or resume">
 						<svg fill="white" width="24" height="24" aria-hidden="true">
 							<use href="#icon-pause" xlink:href="#icon-pause"></use>
 						</svg>
 					</button>
-					<button class="btn sound-btn" type="button" aria-label="切换声音">
+					<button class="btn sound-btn" type="button" data-i18n-attr="aria-label:common.controls.sound" aria-label="Toggle sound">
 						<svg fill="white" width="24" height="24" aria-hidden="true">
 							<use href="#icon-sound-off" xlink:href="#icon-sound-off"></use>
 						</svg>
 					</button>
-					<button class="btn settings-btn" type="button" aria-label="打开设置">
-						<svg fill="white" width="24" height="24" aria-hidden="true">
-							<use href="#icon-settings" xlink:href="#icon-settings"></use>
-						</svg>
-					</button>
-				</div>
-				<div class="menu hide">
-					<div class="menu__inner-wrap">
-						<button class="btn btn--bright close-menu-btn" type="button" aria-label="关闭设置">
+					<div class="controls__right">
+						<button class="btn language-btn" type="button" data-i18n-attr="aria-label:common.controls.language" aria-label="Switch language">
 							<svg fill="white" width="24" height="24" aria-hidden="true">
-								<use href="#icon-close" xlink:href="#icon-close"></use>
+								<use href="#icon-language" xlink:href="#icon-language"></use>
 							</svg>
 						</button>
-						<div class="menu__header">设置</div>
+						<button class="btn settings-btn" type="button" data-i18n-attr="aria-label:common.controls.settings" aria-label="Open settings">
+							<svg fill="white" width="24" height="24" aria-hidden="true">
+								<use href="#icon-settings" xlink:href="#icon-settings"></use>
+							</svg>
+						</button>
+					</div>
+				</div>
+				<div class="menu hide">
+					<button class="btn btn--bright close-menu-btn" type="button" data-i18n-attr="aria-label:common.controls.closeSettings" aria-label="Close settings">
+						<svg fill="white" width="24" height="24" aria-hidden="true">
+							<use href="#icon-close" xlink:href="#icon-close"></use>
+						</svg>
+					</button>
+					<div class="menu__inner-wrap">
+						<div class="menu__header" data-i18n="common.menu.title">Settings</div>
 						<form>
 							<div class="form-option form-option--select">
-								<label class="shell-type-label"> 烟花类型 </label>
+								<label class="shell-type-label" data-i18n="common.menu.shellType"> Shell type </label>
 								<select class="shell-type"></select>
 							</div>
 							<div class="form-option form-option--select">
-								<label class="shell-size-label"> 烟花大小 </label>
+								<label class="shell-size-label" data-i18n="common.menu.shellSize"> Shell size </label>
 								<select class="shell-size"></select>
 							</div>
 							<div class="form-option form-option--launch-angle">
-								<label class="launch-angle-label"> 发射角度 </label>
+								<label class="launch-angle-label" data-i18n="common.menu.launchAngle"> Launch angle </label>
 								<div class="form-option__content form-option__content--row">
 									<span class="launch-angle-symbol">±</span>
 									<select class="launch-angle"></select>
 								</div>
 							</div>
 							<div class="form-option form-option--select">
-								<label class="quality-ui-label"> 画质 </label>
+								<label class="quality-ui-label" data-i18n="common.menu.quality"> Quality </label>
 								<select class="quality-ui"></select>
 							</div>
 							<div class="form-option form-option--select">
-								<label class="sky-lighting-label"> 照亮天空 </label>
+								<label class="sky-lighting-label" data-i18n="common.menu.skyLighting"> Sky lighting </label>
 								<select class="sky-lighting"></select>
 							</div>
 							<div class="form-option form-option--select">
-								<label class="scaleFactor-label"> 缩放 </label>
+								<label class="scaleFactor-label" data-i18n="common.menu.scaleFactor"> Zoom </label>
 								<select class="scaleFactor"></select>
 							</div>
 							<div class="form-option form-option--stacked">
-								<label class="background-label"> 自定义背景 </label>
+								<label class="background-label" data-i18n="common.menu.background"> Custom background </label>
 								<div class="form-option__content">
-									<input class="background-input" type="text" placeholder="图片地址，或 linear-gradient(...)" autocomplete="off" spellcheck="false" />
+									<input class="background-input" type="text" data-i18n-attr="placeholder:common.menu.backgroundPlaceholder" placeholder="Image URL, or linear-gradient(...)" autocomplete="off" spellcheck="false" />
 									<div class="form-option__actions">
-										<button class="background-apply-btn" type="button">应用</button>
-										<button class="background-clear-btn" type="button">清除</button>
+										<button class="background-apply-btn" type="button" data-i18n="common.menu.backgroundApply">Apply</button>
+										<button class="background-clear-btn" type="button" data-i18n="common.menu.backgroundClear">Clear</button>
 									</div>
 									<div class="background-status" aria-live="polite"></div>
 								</div>
 							</div>
 							<div class="form-option form-option--stacked form-option--sfx">
-								<label class="sfx-label"> 烟花音效 </label>
+								<label class="sfx-label" data-i18n="common.menu.sfx"> Firework sound </label>
 								<div class="form-option__content">
-									<input class="sfx-volume" type="range" min="0" max="100" step="1" value="100" aria-label="烟花音效音量" />
+									<input class="sfx-volume" type="range" min="0" max="100" step="1" value="100" data-i18n-attr="aria-label:common.menu.sfxVolumeAria" aria-label="Firework sound volume" />
 								</div>
 							</div>
 							<div class="form-option form-option--stacked form-option--music">
-								<label class="music-label"> 背景音乐 </label>
+								<label class="music-label" data-i18n="common.menu.music"> Background music </label>
 								<div class="form-option__content">
 									<div class="form-option__content--row">
 										<select class="music-mode"></select>
 										<select class="music-track"></select>
 									</div>
-									<input class="music-volume" type="range" min="0" max="100" step="1" value="25" aria-label="背景音乐音量" />
+									<input class="music-volume" type="range" min="0" max="100" step="1" value="25" data-i18n-attr="aria-label:common.menu.musicVolumeAria" aria-label="Background music volume" />
 								</div>
 							</div>
 							<div class="form-option form-option--word-shell">
-								<label class="word-shell-label"> 文字烟花 </label>
+								<label class="word-shell-label" data-i18n="common.menu.wordShell"> Word firework </label>
 								<div class="form-option__content form-option__content--row">
 									<input class="word-shell" type="checkbox" />
-									<input class="word-text-input" type="text" placeholder="多个用#分隔" autocomplete="off" spellcheck="false" />
+									<input class="word-text-input" type="text" data-i18n-attr="placeholder:common.menu.wordTextPlaceholder" placeholder="Separate multiple words with #" autocomplete="off" spellcheck="false" />
 								</div>
 							</div>
 							<div class="form-option form-option--checkbox">
-								<label class="auto-launch-label"> 自动放烟花 </label>
+								<label class="auto-launch-label" data-i18n="common.menu.autoLaunch"> Auto launch </label>
 								<input class="auto-launch" type="checkbox" />
 							</div>
 							<div class="form-option form-option--checkbox form-option--finale-mode">
-								<label class="finale-mode-label"> 同时放更多的烟花 </label>
+								<label class="finale-mode-label" data-i18n="common.menu.finaleMode"> Launch more fireworks at once </label>
 								<input class="finale-mode" type="checkbox" />
 							</div>
 							<div class="form-option form-option--checkbox">
-								<label class="hide-controls-label"> 隐藏控制按钮 </label>
+								<label class="hide-controls-label" data-i18n="common.menu.hideControls"> Hide controls </label>
 								<input class="hide-controls" type="checkbox" />
 							</div>
 							<div class="form-option form-option--checkbox form-option--fullscreen">
-								<label class="fullscreen-label"> 全屏 </label>
+								<label class="fullscreen-label" data-i18n="common.menu.fullscreen"> Fullscreen </label>
 								<input class="fullscreen" type="checkbox" />
 							</div>
-							<div class="form-option form-option--checkbox">
-								<label class="long-exposure-label"> 保留烟花的火花 </label>
+							<div class="form-option form-option--checkbox remove">
+								<label class="long-exposure-label" data-i18n="common.menu.longExposure"> Keep firework sparks </label>
 								<input class="long-exposure" type="checkbox" />
+							</div>
+							<div class="form-option form-option--stacked form-option--snow">
+								<label class="snow-label" data-i18n="common.menu.snow"> Snow effect </label>
+								<div class="form-option__content">
+									<input class="snow-level" type="range" min="0" max="100" step="1" value="0" data-i18n-attr="aria-label:common.menu.snowAria" aria-label="Snow amount" />
+								</div>
 							</div>
 						</form>
 						<div class="credits">
@@ -172,7 +189,17 @@
 				<div class="help-modal__dialog">
 					<div class="help-modal__header"></div>
 					<div class="help-modal__body"></div>
-					<button type="button" class="help-modal__close-btn">关闭</button>
+					<button type="button" class="help-modal__close-btn" data-i18n="common.controls.close">Close</button>
+				</div>
+			</div>
+			<div class="help-modal language-modal">
+				<div class="help-modal__overlay"></div>
+				<div class="help-modal__dialog">
+					<div class="help-modal__header" data-i18n="common.language.title">Language</div>
+					<div class="help-modal__body">
+						<div class="language-list"></div>
+					</div>
+					<button type="button" class="help-modal__close-btn" data-i18n="common.controls.close">Close</button>
 				</div>
 			</div>
 		</div>
@@ -181,15 +208,24 @@
 		<script src="./js/lib/fscreen.js"></script>
 		<script src="./js/lib/Stage.js"></script>
 		<script src="./js/lib/MyMath.js"></script>
-		<script src="./js/app/config.js"></script>
-		<script src="./js/app/store.js"></script>
-		<script src="./js/app/background-manager.js"></script>
-		<script src="./js/app/ui.js"></script>
-		<script src="./js/fireworks/runtime.js"></script>
+		<script src="./js/app/config.js?v=20261215c"></script>
+		<script src="./js/app/store.js?v=20261215d"></script>
+		<script src="./locales/en.js?v=20261215d"></script>
+		<script src="./locales/fr.js?v=20261215d"></script>
+		<script src="./locales/de.js?v=20261215d"></script>
+		<script src="./locales/es.js?v=20261215d"></script>
+		<script src="./locales/zh-CN.js?v=20261215d"></script>
+		<script src="./locales/ja.js?v=20261215d"></script>
+		<script src="./locales/ko.js?v=20261215d"></script>
+		<script src="./js/app/i18n.js?v=20261215d"></script>
+		<script src="./js/app/background-manager.js?v=20261215d"></script>
+		<script src="./js/app/ui.js?v=20261215f"></script>
+		<script src="./js/fireworks/snow.js?v=20261215b"></script>
+		<script src="./js/fireworks/runtime.js?v=20261215d"></script>
 		<script src="./js/fireworks/shells.js?v=20261213e"></script>
-		<script src="./js/fireworks/interaction.js"></script>
-		<script src="./js/fireworks/simulation.js?v=20261213e"></script>
+		<script src="./js/fireworks/interaction.js?v=20261215c"></script>
+		<script src="./js/fireworks/simulation.js?v=20261215a"></script>
 		<script src="./js/fireworks/audio.js"></script>
-		<script src="./js/fireworks/engine.js"></script>
+		<script src="./js/fireworks/engine.js?v=20261215e"></script>
 	</body>
 </html>

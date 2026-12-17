@@ -118,6 +118,9 @@ function update(frameTime, lag) {
 	});
 
 	render(speed, width, height);
+
+	snowSystem.update(frameTime, lag);
+	snowSystem.render();
 }
 
 function render(speed, width, height) {

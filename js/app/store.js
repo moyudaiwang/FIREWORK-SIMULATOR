@@ -9,6 +9,7 @@
 	const musicModeValues = new Set(appConfig.musicModeOptions.map((option) => option.value));
 	const musicTrackValues = new Set(appConfig.musicTracks);
 	const shellSizeValues = new Set(["0", "1", "2", "3", "4", "5"]);
+	const languageValues = new Set(appConfig.languages.map((item) => item.code));
 	const legacyStorageKey = "schemaVersion";
 
 	function isObject(value) {
@@ -101,6 +102,9 @@
 			musicTrack: appConfig.musicDefaultTrack,
 			musicVolume: appConfig.musicDefaultVolume,
 			sfxVolume: appConfig.sfxDefaultVolume,
+			snowLevel: 0,
+			// 空值表示「用户尚未选择语言」，首次访问由运行时按浏览器语言识别（识别失败回退 defaultLanguage）
+			language: "",
 		};
 	}
 
@@ -124,6 +128,8 @@
 			musicTrack: asAllowedString(config.musicTrack, musicTrackValues, defaultConfig.musicTrack),
 			musicVolume: asClampedNumber(config.musicVolume, defaultConfig.musicVolume, 0, 1),
 			sfxVolume: asClampedNumber(config.sfxVolume, defaultConfig.sfxVolume, 0, 1),
+			snowLevel: asClampedNumber(config.snowLevel, defaultConfig.snowLevel, 0, 1),
+			language: asAllowedString(config.language, languageValues, defaultConfig.language),
 		};
 	}
 
@@ -142,6 +148,7 @@
 			soundEnabled: false,
 			menuOpen: false,
 			openHelpTopic: null,
+			languageMenuOpen: false,
 			fullscreen: runtime.fullscreen,
 			config: buildDefaultConfig(runtime),
 			background: {

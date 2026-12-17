@@ -80,9 +80,10 @@ let isLowQuality = false;
 let isNormalQuality = false;
 let isHighQuality = true;
 
+const snowStage = new Stage("snow-canvas");
 const trailsStage = new Stage("trails-canvas");
 const mainStage = new Stage("main-canvas");
-const stages = [trailsStage, mainStage];
+const stages = [snowStage, trailsStage, mainStage];
 
 let randomWords = appConfig.defaultWords.slice();
 const wordDotCache = new Map();
@@ -98,6 +99,11 @@ const store = createStore(
 	}),
 	!IS_HEADER
 );
+
+const snowSystem = window.FireworksSnow.createSnowSystem(snowStage, {
+	getLevel: () => store.state.config.snowLevel,
+	getQuality: () => Number(store.state.config.quality),
+});
 
 const backgroundManager = createBackgroundManager({
 	container: appNodes.canvasContainer,
@@ -174,6 +180,11 @@ function toggleMenu(toggle) {
 	store.setState({ menuOpen: nextValue });
 }
 
+function toggleLanguageMenu(toggle) {
+	const nextValue = typeof toggle === "boolean" ? toggle : !store.state.languageMenuOpen;
+	store.setState({ languageMenuOpen: nextValue });
+}
+
 function updateConfig(nextConfig) {
 	nextConfig = nextConfig || {};
 	const previousConfig = store.state.config;
@@ -231,7 +242,7 @@ function configDidUpdate() {
 	syncRandomWords();
 }
 
-const isRunning = (state = store.state) => !state.paused && !state.menuOpen;
+const isRunning = (state = store.state) => !state.paused && !state.menuOpen && !state.languageMenuOpen;
 const soundEnabledSelector = (state = store.state) => state.soundEnabled;
 const canPlaySoundSelector = (state = store.state) => isRunning(state) && soundEnabledSelector(state);
 const qualitySelector = () => Number(store.state.config.quality);
@@ -341,25 +352,25 @@ function applyResolvedBackground() {
 	if (resolvedBackground.source === "user") {
 		backgroundManager.applyBackground(resolvedBackground.background).then((result) => {
 			if (result.ok) {
-				backgroundManager.setStatus("正在使用网页端背景", "success");
+				backgroundManager.setStatus("common.background.usingUser", "success");
 				return;
 			}
 
 			const fallbackBackground = getCodeDefaultBackground();
 			if (!fallbackBackground.value) {
 				backgroundManager.clearBackground();
-				backgroundManager.setStatus("网页端背景无效，当前未设置默认背景", "error");
+				backgroundManager.setStatus("common.background.invalidUserNoDefault", "error");
 				return;
 			}
 
 			backgroundManager.applyBackground(fallbackBackground).then((fallbackResult) => {
 				if (fallbackResult.ok) {
-					backgroundManager.setStatus("网页端背景无效，已回退到代码默认背景", "idle");
+					backgroundManager.setStatus("common.background.invalidUserFallback", "idle");
 					return;
 				}
 
 				backgroundManager.clearBackground();
-				backgroundManager.setStatus("网页端背景和代码默认背景都无效", "error");
+				backgroundManager.setStatus("common.background.invalidBoth", "error");
 			});
 		});
 		return;
@@ -368,12 +379,12 @@ function applyResolvedBackground() {
 	if (resolvedBackground.source === "default") {
 		backgroundManager.applyBackground(resolvedBackground.background).then((result) => {
 			if (result.ok) {
-				backgroundManager.setStatus("正在使用代码默认背景", "idle");
+				backgroundManager.setStatus("common.background.usingDefault", "idle");
 				return;
 			}
 
 			backgroundManager.clearBackground();
-			backgroundManager.setStatus("代码默认背景无效，当前未显示背景", "error");
+			backgroundManager.setStatus("common.background.invalidDefault", "error");
 		});
 		return;
 	}

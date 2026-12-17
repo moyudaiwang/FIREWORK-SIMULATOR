@@ -27,25 +27,35 @@ function populateAppControls() {
 			label: `${value}°`,
 		})),
 		qualityOptions: [
-			{ label: "低", value: QUALITY_LOW },
-			{ label: "正常", value: QUALITY_NORMAL },
-			{ label: "高", value: QUALITY_HIGH },
+			{ label: FireworksI18n.t("common.option.quality.low"), value: QUALITY_LOW },
+			{ label: FireworksI18n.t("common.option.quality.normal"), value: QUALITY_NORMAL },
+			{ label: FireworksI18n.t("common.option.quality.high"), value: QUALITY_HIGH },
 		],
 		skyLightingOptions: [
-			{ label: "不", value: SKY_LIGHT_NONE },
-			{ label: "暗", value: SKY_LIGHT_DIM },
-			{ label: "正常", value: SKY_LIGHT_NORMAL },
+			{ label: FireworksI18n.t("common.option.sky.none"), value: SKY_LIGHT_NONE },
+			{ label: FireworksI18n.t("common.option.sky.dim"), value: SKY_LIGHT_DIM },
+			{ label: FireworksI18n.t("common.option.sky.normal"), value: SKY_LIGHT_NORMAL },
 		],
 		scaleFactorOptions: appConfig.scaleFactorOptions.map((value) => ({
 			value: value.toFixed(2),
 			label: `${value * 100}%`,
 		})),
-		musicModeOptions: appConfig.musicModeOptions.map((option) => ({ value: option.value, label: option.label })),
+		musicModeOptions: appConfig.musicModeOptions.map((option) => ({
+			value: option.value,
+			label: FireworksI18n.t(`common.option.music.${option.value}`),
+		})),
 		musicTrackOptions: appConfig.musicTracks.map((fileName) => ({
 			value: fileName,
 			label: fileName.replace(/\.[^.]+$/, ""),
 		})),
+		languageOptions: appConfig.languages.map((language) => ({ code: language.code, label: language.label })),
 	});
+}
+
+function applyLocale(locale) {
+	FireworksI18n.setLocale(locale);
+	populateAppControls();
+	renderApp(store.state, appNodes);
 }
 
 function init() {
@@ -80,6 +90,13 @@ function attachRuntimeBindings() {
 
 	musicManager.onTrackChange = (track) => {
 		appNodes.musicTrack.value = track;
+		// 自动切歌（顺序/随机）时同步写回 store，保持配置与正在播放的曲目一致，
+		// 避免后续任意 state 变化时用旧曲目覆盖当前播放。
+		if (store.state.config.musicTrack !== track) {
+			store.setState({
+				config: { ...store.state.config, musicTrack: track },
+			});
+		}
 	};
 
 	const unlockMusic = () => {
@@ -103,6 +120,16 @@ function attachRuntimeBindings() {
 		onHelpClose() {
 			store.setState({ openHelpTopic: null });
 		},
+		onLanguageMenuClose() {
+			store.setState({ languageMenuOpen: false });
+		},
+		onLanguageSelect(language) {
+			store.setState({
+				config: { ...store.state.config, language },
+				languageMenuOpen: false,
+			});
+			applyLocale(language);
+		},
 	});
 
 	mainStage.addEventListener("pointerstart", handlePointerStart);
@@ -117,9 +144,11 @@ function attachRuntimeBindings() {
 		appNodes.fullscreenFormOption.classList.add("remove");
 	}
 
-	backgroundManager.setStatus("未设置自定义背景", "idle");
+	backgroundManager.setStatus("common.background.unset", "idle");
 	handleResize();
 }
+
+FireworksI18n.init(store.state.config.language);
 
 applyStaticText();
 attachRuntimeBindings();
@@ -127,7 +156,7 @@ attachRuntimeBindings();
 if (IS_HEADER) {
 	init();
 } else {
-	setLoadingStatus("正在点燃导火线");
+	setLoadingStatus(FireworksI18n.t("common.loading.ignite"));
 	setTimeout(() => {
 		Promise.all([soundManager.preload()])
 			.then(() => {

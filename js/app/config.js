@@ -5,6 +5,16 @@
 		storageKey: "cm_fireworks_data",
 		storageVersion: "1.0",
 		defaultWords: Object.freeze(["新年快乐", "平安喜乐", "万事顺意"]),
+		defaultLanguage: "en",
+		languages: Object.freeze([
+			{ code: "en", label: "English" },
+			{ code: "fr", label: "Français" },
+			{ code: "de", label: "Deutsch" },
+			{ code: "es", label: "Español" },
+			{ code: "zh-CN", label: "简体中文" },
+			{ code: "ja", label: "日本語" },
+			{ code: "ko", label: "한국어" },
+		]),
 		defaultBackground: Object.freeze({
 			// `image` 使用图片地址。`style` 使用完整背景样式。
 			mode: "none",
@@ -28,10 +38,10 @@
 		scaleFactorOptions: Object.freeze([0.5, 0.62, 0.75, 0.9, 1.0, 1.5, 2.0]),
 		launchAngleOptions: Object.freeze([0, 5, 10, 15, 20]),
 		musicModeOptions: Object.freeze([
-			{ value: "off", label: "关闭" },
-			{ value: "single", label: "单曲" },
-			{ value: "sequential", label: "顺序" },
-			{ value: "random", label: "随机" },
+			{ value: "off" },
+			{ value: "single" },
+			{ value: "sequential" },
+			{ value: "random" },
 		]),
 		musicTracks: Object.freeze([
 			"中国年.mp3",
@@ -90,6 +100,8 @@
 			musicLabel: ".music-label",
 			sfxVolume: ".sfx-volume",
 			sfxLabel: ".sfx-label",
+			snowLevel: ".snow-level",
+			snowLabel: ".snow-label",
 			backgroundInput: ".background-input",
 			backgroundLabel: ".background-label",
 			backgroundApplyBtn: ".background-apply-btn",
@@ -101,68 +113,10 @@
 			helpModalHeader: ".help-modal__header",
 			helpModalBody: ".help-modal__body",
 			helpModalCloseBtn: ".help-modal__close-btn",
-		}),
-		helpContent: Object.freeze({
-			shellType: {
-				header: "烟花类型",
-				body: "你要放的烟花类型。选择随机，可以保持当前作品原本的组合节奏。",
-			},
-			shellSize: {
-				header: "烟花大小",
-				body: "烟花越大，绽放范围越大，对设备性能的压力也越高。",
-			},
-			launchAngle: {
-				header: "发射角度",
-				body: "烟花发射时的随机倾角范围。数值越大，烟花越容易向左右两侧倾斜升空；选 0 则垂直向上发射。",
-			},
-			quality: {
-				header: "画质",
-				body: "画质越高，粒子数量越多。设备吃力时直接降低画质。",
-			},
-			skyLighting: {
-				header: "照亮天空",
-				body: "控制烟花爆炸时对背景的照亮强度。",
-			},
-			scaleFactor: {
-				header: "缩放",
-				body: "调整观察距离。数值越小，看到的烟花越完整。",
-			},
-			wordShell: {
-				header: "文字烟花",
-				body: "默认关闭。开启后，系统会稳定触发文字烟花，不再依赖随机概率。",
-			},
-			autoLaunch: {
-				header: "自动放烟花",
-				body: "开启后自动连续放烟花。关闭后只能通过点击屏幕发射。",
-			},
-			finaleMode: {
-				header: "同时放更多的烟花",
-				body: "开启后会在自动发射阶段加密节奏。",
-			},
-			hideControls: {
-				header: "隐藏控制按钮",
-				body: "隐藏顶部按钮，保留更干净的观看画面。",
-			},
-			fullscreen: {
-				header: "全屏",
-				body: "切换浏览器全屏模式。",
-			},
-			longExposure: {
-				header: "保留烟花的火花",
-				body: "保留更长的拖尾痕迹。",
-			},
-			background: {
-				header: "自定义背景",
-				body: "支持输入图片地址，也支持输入 `url(...)` 或 `linear-gradient(...)` 这类背景样式。网页端背景优先于代码默认背景。",
-			},
-			music: {
-				header: "背景音乐",
-				body: "第一个选项控制播放方式：关闭不播放，单曲循环播放当前选中的音乐，顺序则按下拉框列表顺序循环播放，随机则每首播完后随机切换下一首。第二个选项选择曲目。下方滑条单独调节背景音乐音量。",
-			},
-			sfx: {
-				header: "烟花音效",
-				body: "调节烟花发射与爆炸音效的音量。顶部的声音按钮是总开关，关闭后烟花音效和背景音乐都会静音。",
-			},
+			languageModal: ".language-modal",
+			languageModalOverlay: ".language-modal .help-modal__overlay",
+			languageModalCloseBtn: ".language-modal .help-modal__close-btn",
+			languageList: ".language-list",
 		}),
 		helpNodeMap: Object.freeze({
 			shellTypeLabel: "shellType",
@@ -180,6 +134,7 @@
 			backgroundLabel: "background",
 			musicLabel: "music",
 			sfxLabel: "sfx",
+			snowLabel: "snow",
 		}),
 	};
 
